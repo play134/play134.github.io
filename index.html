@@ -1,107 +1,247 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SNES Doom II</title>
-<meta name="description" content="DOOM II: Hell on Earth for the SNES with Super FX 3.">
+<title>Wallace Carvalho</title>
+<meta name="claude:search" content="Portfolio of Wallace Carvalho (play134), console game programmer and network analyst. Covers a Doom II port for the Super Nintendo, PlayStation link cable games made to work over the internet, and XBAND modem work, with technical details, a latency demo and a status table. English and Portuguese, red and console-grey layout with game captures.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
-  :root{--bg:#111;--panel:#1a1a1a;--line:#2c2c2c;--text:#e6e6e6;--muted:#999;--accent:#d9342b}
-  *{box-sizing:border-box;margin:0;padding:0}
-  body{background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-  a{color:var(--accent)}
-  .wrap{max-width:860px;margin:0 auto;padding:0 20px}
+:root{color-scheme:light dark;--red:#8c130b;--deep:#5e0b06;--bone:#fff4e6;--bg:light-dark(#ffffff,#1b1614);--ink:light-dark(#1a1210,#f4ebe2);--soft:light-dark(#5a4d48,#bfb0a6);--line:light-dark(#d9d0ca,#40352f);--grey:light-dark(#cbc9c4,#2b2a28);--greyline:light-dark(#a3a09a,#4a4845);--hit:light-dark(#b01a0f,#ff8a6e);--wait:light-dark(#e3a79f,#6b2a22)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px;scroll-behavior:smooth}
+html[lang=en] .pt,html[lang=pt-BR] .en{display:none}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Barlow,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed","Arial Narrow",sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(44px,6vw,76px);font-weight:700}h2{font-size:clamp(34px,4.4vw,52px);font-weight:700}h3{font-size:25px;font-weight:600}
+p{margin:0;max-width:66ch;text-wrap:pretty}a{color:inherit;text-underline-offset:3px}
+img,video{display:block;max-width:100%}
+.band{padding:clamp(48px,7vw,92px) max(5vw,16px)}.in{max-width:1240px;margin:auto;display:grid;gap:clamp(28px,4vw,52px)}
+.lead{font-size:20px;line-height:1.45}.top{display:grid;gap:16px}
+:focus-visible{outline:3px solid currentColor;outline-offset:3px}
 
-  header{padding:72px 0 48px;border-bottom:1px solid var(--line)}
-  .kicker{font-size:13px;letter-spacing:2px;color:var(--muted);text-transform:uppercase}
-  h1{font-size:clamp(36px,7vw,60px);line-height:1.1;margin:10px 0 16px;color:var(--accent)}
-  header p{max-width:600px;color:var(--text)}
+.hero{overflow:hidden;background:var(--red);color:var(--bone);padding:0 max(5vw,16px)}
+nav{max-width:1240px;margin:auto;display:flex;flex-wrap:wrap;gap:4px 24px;align-items:center;padding:12px 0}
+nav a{text-decoration:none;font-weight:500;padding:10px 0}nav a:hover{text-decoration:underline}
+nav button{margin-left:auto;font:600 16px Barlow,sans-serif;color:inherit;background:none;border:2px solid currentColor;border-radius:4px;min-height:44px;padding:0 16px;cursor:pointer}
+nav button:hover{background:var(--bone);color:var(--red)}
+.hero .in{grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:end}
+.say{display:grid;gap:22px;padding:24px 0 clamp(36px,5vw,72px);align-self:center}
+.go{display:flex;flex-wrap:wrap;gap:12px}.go a{display:inline-flex;align-items:center;min-height:48px;padding:0 20px;border-radius:4px;font-weight:600;text-decoration:none;border:2px solid var(--bone)}
+.go a:first-child{background:var(--bone);color:var(--deep)}.go a:hover{text-decoration:underline}
+.tv{margin-top:14px;background:linear-gradient(#34302e,#1d1a19);border-radius:26px 26px 0 0;padding:clamp(14px,2.4vw,30px) clamp(14px,2.4vw,30px) 0;box-shadow:inset 0 2px 0 #5b5552,0 0 0 10px var(--deep)}
+.crt{border-radius:16px;overflow:hidden;background:#000;box-shadow:0 0 0 6px #0c0a0a}.crt video{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover}
+.panel{display:flex;align-items:center;gap:14px;padding:14px 4px;color:#d8cfc8;font-size:15px;line-height:1.35}
+.panel button{flex:none;font:600 15px Barlow,sans-serif;color:#fff;background:#4a4441;border:0;border-radius:4px;min-height:44px;padding:0 16px;cursor:pointer}
 
-  main{padding:48px 0}
-  .screen{aspect-ratio:8/7;max-width:512px;background:#000;border:1px solid var(--line);border-radius:6px;
-    display:grid;place-items:center;overflow:hidden;margin-bottom:32px}
-  .screen img{width:100%;height:100%;object-fit:cover;image-rendering:pixelated}
-  .screen span{color:var(--muted);font-size:14px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(28px,4vw,56px)}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(24px,3vw,44px)}
+.txt{display:grid;gap:12px;align-content:start}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;border-block:3px solid var(--ink);padding:22px 0}
+.figs>div>b{display:block;font:700 clamp(40px,6vw,72px)/1 "Barlow Condensed",sans-serif;color:var(--hit)}
+.shots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 14px}figure{margin:0}
+.shots img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;background:#000}.shots.px img{image-rendering:pixelated;aspect-ratio:432/352}.top>h3{font-size:34px}
+figcaption{font-size:14px;line-height:1.3;padding-top:6px;color:var(--soft)}
+ol.flow{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.flow li{background:var(--red);color:var(--bone);padding:20px 30px 20px 26px;clip-path:polygon(0 0,calc(100% - 16px) 0,100% 50%,calc(100% - 16px) 100%,0 100%,16px 50%);font-size:16px;line-height:1.4}
+.flow b{display:block;font:600 21px/1.1 "Barlow Condensed",sans-serif;margin-bottom:6px}.flow li:nth-child(even){background:var(--deep)}
+code,.mono{font-family:"IBM Plex Mono",Consolas,monospace;font-size:.9em}code{overflow-wrap:anywhere}
+ul.dot{margin:0;padding-left:20px;display:grid;gap:8px}ul.dot li{max-width:66ch}
+.note{color:var(--soft);font-size:16px}
 
-  h2{font-size:20px;margin-bottom:12px}
-  .specs{list-style:none;margin:20px 0 28px;border-top:1px solid var(--line)}
-  .specs li{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
-  .specs li span:first-child{color:var(--muted)}
-  .specs li span:last-child{text-align:right}
+.ps{background:var(--grey);--line:var(--greyline)}.ps .note,.ps figcaption{color:light-dark(#443f3b,#c2bcb5)}
+.net{display:grid;grid-template-columns:1.1fr auto 1fr auto 1fr auto 1fr auto 1.1fr;align-items:center;gap:10px;text-align:center;font-size:15px;line-height:1.3}
+.net div{background:var(--bg);border-radius:6px;padding:16px 10px;min-height:128px;display:grid;gap:6px;align-content:center;justify-items:center}
+.net b{font:600 20px/1.1 "Barlow Condensed",sans-serif}.net i{font-style:normal;font-size:14px;max-width:86px}.net i::before{content:"";display:block;height:4px;background:var(--hit);margin-bottom:6px}
+.net svg{width:92px;height:auto}
+.demo{background:var(--bg);border-radius:8px;padding:clamp(18px,3vw,34px);display:grid;gap:22px}
+.demo label{display:grid;gap:8px;font-weight:600}input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--hit)}
+.lane{display:grid;grid-template-columns:minmax(0,1fr) 108px;gap:6px 18px;align-items:center}.lane p{grid-column:1/-1;font-weight:600}
+.bar{display:flex;height:44px;overflow:hidden;background:var(--line)}.bar span{flex:none;background:var(--hit);border-right:2px solid var(--bg)}.bar span.w{background:var(--wait);border:0}
+.lane output{white-space:nowrap;font:700 34px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.key{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:15px}.key>span::before{content:"";display:inline-block;width:14px;height:14px;margin-right:8px;background:var(--hit);vertical-align:-1px}.key .w::before{background:var(--wait)}
+.scroll{overflow-x:auto}.pk{list-style:none;margin:0;padding:0;display:flex;gap:2px;min-width:860px}
+.pk li{flex-basis:46px;background:var(--bg);padding:10px 6px;font-size:14px;line-height:1.2;display:grid;gap:6px;align-content:space-between}.pk b{font-weight:500;font-family:"IBM Plex Mono",monospace;font-size:13px}.pk .i{background:var(--red);color:var(--bone)}
+table{border-collapse:collapse;width:100%;font-size:16px;line-height:1.4}th,td{text-align:left;vertical-align:top;padding:12px 18px 12px 0;border-bottom:1px solid var(--line)}thead th{border-bottom:3px solid var(--ink);font-weight:600}tbody th{font-weight:600;width:21%}td:nth-child(2){width:13%}td:nth-child(3){width:22%}
+.s{font-weight:600}.s.ok{color:var(--hit)}.s.d{font-weight:400}
+.split{display:flex;height:64px;font-weight:600;font-size:16px;line-height:1.2}.split>span{display:flex;align-items:center;padding:0 14px;background:var(--red);color:var(--bone)}.split>span+span{background:var(--wait);color:var(--ink)}
 
-  .btns{display:flex;gap:12px;flex-wrap:wrap}
-  .btn{display:inline-block;padding:12px 20px;border-radius:6px;text-decoration:none;font-weight:600;
-    background:var(--accent);color:#fff;border:1px solid var(--accent)}
-  .btn:hover{filter:brightness(1.1)}
-  .btn.ghost{background:transparent;color:var(--text);border-color:var(--line)}
-  .btn.ghost:hover{border-color:var(--muted)}
-  .note{margin-top:20px;font-size:14px;color:var(--muted)}
+.xb{background:#15110f;color:#f4ebe2;--line:#40352f;--soft:#bfb0a6;--ink:#f4ebe2}
+.bio{background:var(--red);color:var(--bone)}.bio .note{color:#f3cfc0}.bio dl{margin:0;display:grid}.bio dl div{display:grid;grid-template-columns:130px minmax(0,1fr);gap:4px 20px;padding:14px 0;border-top:1px solid #b9483d}.bio dt{font:600 21px/1.3 "Barlow Condensed",sans-serif}.bio dd{margin:0}
+footer{background:var(--deep);color:#f3cfc0;padding:26px max(5vw,16px);font-size:15px}footer p{max-width:1240px;margin:auto}
 
-  footer{padding:32px 0;border-top:1px solid var(--line);color:var(--muted);font-size:14px;text-align:center}
+@media(max-width:900px){nav{gap:0 22px}nav a:first-child{order:-2;flex:1 0 calc(100% - 150px)}nav button{order:-1;margin:0}.hero .in,.two,.three{grid-template-columns:minmax(0,1fr)}.say{padding-bottom:8px}.tv{box-shadow:inset 0 2px 0 #5b5552,0 0 0 6px var(--deep)}.shots,ol.flow{grid-template-columns:repeat(2,minmax(0,1fr))}
+.net{grid-template-columns:minmax(0,1fr)}.net div{min-height:0}.net i{max-width:none;display:flex;gap:10px;justify-content:center;align-items:center}.net i::before{width:4px;height:30px;margin:0}}
+@media(max-width:600px){body{font-size:16px}
+.figs{gap:12px;font-size:14px;line-height:1.3}ol.flow{grid-template-columns:minmax(0,1fr)}.flow li{clip-path:none;padding:16px}.lane{grid-template-columns:minmax(0,1fr) 78px}.lane output{font-size:24px}.bio dl div{grid-template-columns:minmax(0,1fr)}
+.stack thead{display:none}.stack tr{display:grid;gap:4px;padding:14px 0;border-bottom:1px solid var(--line)}.stack th,.stack td{border:0;padding:0;width:auto!important}.stack tbody th{font-size:18px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
+<header class="hero">
+<nav aria-label="Main"><a href="#top"><b>Wallace Carvalho</b></a><a href="#doom2">Doom II</a><a href="#ps1">PlayStation online</a><a href="#xband">XBAND</a><a href="#about"><span class="en" lang="en">Background</span><span class="pt" lang="pt-BR">Trajetória</span></a><button type="button" id="lang"><span class="en" lang="pt-BR">Português</span><span class="pt" lang="en">English</span></button></nav>
+<div class="in" id="top">
+<div class="say">
+<h1><span class="en" lang="en">I rebuild old console games from the inside</span><span class="pt" lang="pt-BR">Eu reconstruo jogos de console antigos por dentro</span></h1>
+<p class="lead"><span class="en" lang="en">I ported all 32 Doom II maps to the Super Nintendo, and I make PlayStation link cable games work over the internet. I publish as play134.</span><span class="pt" lang="pt-BR">Portei os 32 mapas de Doom II para o Super Nintendo e faço jogos de PlayStation com cabo link funcionarem pela internet. Publico como play134.</span></p>
+<div class="go"><a href="https://github.com/play134/DOOM2-FX3/releases"><span class="en" lang="en">Get the Doom II patch</span><span class="pt" lang="pt-BR">Baixar o patch do Doom II</span></a><a href="https://github.com/play134">GitHub</a><a href="https://www.youtube.com/@play134">YouTube</a></div>
+</div>
+<div class="tv"><div class="crt"><video id="clip" src="img/doom2.mp4" poster="img/doom2.jpg" muted loop playsinline width="576" height="432" aria-label="Doom II gameplay on the Super Nintendo version, MAP08"></video></div>
+<div class="panel"><button type="button" id="play"><span class="en" lang="en">Play</span><span class="pt" lang="pt-BR">Reproduzir</span></button><span><span class="en" lang="en">Doom II on the SNES, MAP08, recorded in an emulator</span><span class="pt" lang="pt-BR">Doom II no SNES, MAP08, gravado em emulador</span></span></div></div>
+</div>
+</header>
 
-<header><div class="wrap">
-  <div class="kicker">SNES · SuperFX3</div>
-  <h1>DOOM II: Hell on Earth</h1>
-  <p>for the Super Nintendo by play134.</p>
-</div></header>
+<main>
+<section class="band" id="doom2"><div class="in">
+<div class="top"><h2><span class="en" lang="en">Doom II on the Super Nintendo</span><span class="pt" lang="pt-BR">Doom II no Super Nintendo</span></h2>
+<p class="lead"><span class="en" lang="en">The full campaign, secret levels included, running on Randy Linden's Reality Engine from the 1995 SNES Doom. It targets a 4 MiB cartridge with the Super FX 3 (GSU3) and ships as a patch, with no ROM.</span><span class="pt" lang="pt-BR">A campanha completa, com as fases secretas, rodando na Reality Engine de Randy Linden, do Doom de SNES de 1995. O alvo é um cartucho de 4 MiB com Super FX 3 (GSU3), distribuído como patch, sem ROM.</span></p></div>
+<div class="figs"><div><b>32</b><span class="en" lang="en">maps, MAP31 and MAP32 included</span><span class="pt" lang="pt-BR">mapas, com MAP31 e MAP32</span></div><div><b><span class="en" lang="en">8,648</span><span class="pt" lang="pt-BR">8.648</span></b><span class="en" lang="en">map objects kept from the PC originals</span><span class="pt" lang="pt-BR">objetos de mapa mantidos dos originais de PC</span></div><div><b>2</b><span class="en" lang="en">bytes free in the 32 KiB main GSU code bank</span><span class="pt" lang="pt-BR">bytes livres no banco principal de código GSU, de 32 KiB</span></div></div>
+<div class="shots px"><figure><img src="img/map10.png" width="432" height="352" loading="lazy" alt="Doom II on the SNES, MAP10, Refueling Base"><figcaption>MAP10 Refueling Base</figcaption></figure>
+<figure><img src="img/map11.png" width="432" height="352" loading="lazy" alt="Doom II on the SNES, MAP11, 'O' of Destruction!"><figcaption>MAP11 'O' of Destruction!</figcaption></figure>
+<figure><img src="img/map12.png" width="432" height="352" loading="lazy" alt="Doom II on the SNES, MAP12, The Factory"><figcaption>MAP12 The Factory</figcaption></figure>
+<figure><img src="img/map19.png" width="432" height="352" loading="lazy" alt="Doom II on the SNES, MAP19, The Citadel"><figcaption>MAP19 The Citadel</figcaption></figure>
+<figure><img src="img/map20.png" width="432" height="352" loading="lazy" alt="Doom II on the SNES, MAP20, Gotcha!"><figcaption>MAP20 Gotcha!</figcaption></figure>
+<figure><img src="img/map21.png" width="432" height="352" loading="lazy" alt="Doom II on the SNES, MAP21, Nirvana"><figcaption>MAP21 Nirvana</figcaption></figure>
+<figure><img src="img/map26.png" width="432" height="352" loading="lazy" alt="Doom II on the SNES, MAP26, The Abandoned Mines"><figcaption>MAP26 The Abandoned Mines</figcaption></figure>
+<figure><img src="img/map29.png" width="432" height="352" loading="lazy" alt="Doom II on the SNES, MAP29, The Living End"><figcaption>MAP29 The Living End</figcaption></figure></div>
 
-<main><div class="wrap">
-  <div class="screen">
-    <img src="img/1.png" alt="SNES Doom II screenshot">
-  </div>
+<div class="top"><h3><span class="en" lang="en">How a PC map gets onto the cartridge</span><span class="pt" lang="pt-BR">Como um mapa de PC chega ao cartucho</span></h3>
+<ol class="flow">
+<li><b><span class="en" lang="en">Prepare the WAD</span><span class="pt" lang="pt-BR">Preparar o WAD</span></b><span class="en" lang="en">Merge equivalent static sectors, rebuild BSP and BLOCKMAP, remap REJECT. Monsters and items stay byte for byte.</span><span class="pt" lang="pt-BR">Unir setores estáticos equivalentes, refazer BSP e BLOCKMAP, remapear REJECT. Monstros e itens ficam byte a byte.</span></li>
+<li><b><span class="en" lang="en">Convert</span><span class="pt" lang="pt-BR">Converter</span></b><span class="en" lang="en">A new RIPDOOM backend, compiled with SAS/C on the Amiga, writes 16-bit sectors, tags and specials.</span><span class="pt" lang="pt-BR">Um novo backend do RIPDOOM, compilado com SAS/C no Amiga, grava setores, tags e especiais em 16 bits.</span></li>
+<li><b><span class="en" lang="en">Check the contract</span><span class="pt" lang="pt-BR">Conferir o contrato</span></b><span class="en" lang="en">Engine and converter share a schema CRC. No section may cross 64 KiB. Amiga and Windows output must match exactly.</span><span class="pt" lang="pt-BR">Engine e conversor compartilham um CRC do esquema. Nenhuma seção cruza 64 KiB. As saídas do Amiga e do Windows têm de ser idênticas.</span></li>
+<li><b><span class="en" lang="en">Assemble and link</span><span class="pt" lang="pt-BR">Montar e ligar</span></b><span class="en" lang="en">65816 and GSU assembly go through the original Amiga tools, run under emulation, into a 4 MiB ROM.</span><span class="pt" lang="pt-BR">O assembly 65816 e GSU passa pelas ferramentas originais do Amiga, em emulação, até a ROM de 4 MiB.</span></li>
+</ol></div>
 
-  <h2>About</h2>
-  <p>It was built on the Doom95 engine and adds new monsters, new itens, 30 maps + secret levels, the Super Shotgun, new sound effects, new musics, and a new cheat. To fit the entire campaign, it was necessary to reduce the scale of the wall textures.</p>
+<div class="top"><h3><span class="en" lang="en">Three bugs and their fixes</span><span class="pt" lang="pt-BR">Três bugs e suas correções</span></h3>
+<div class="three">
+<div class="txt"><h3><span class="en" lang="en">Streaks in MAP31</span><span class="pt" lang="pt-BR">Riscos na MAP31</span></h3><p><span class="en" lang="en">Turning in open areas drew vertical streaks. The projection scale table is indexed by <code>Y + Y/4</code>, and its last valid entry is reached at a distance of 6,991 units. Anything farther read past the end, into map data.</span><span class="pt" lang="pt-BR">Girar em áreas abertas desenhava riscos verticais. A tabela de escala da projeção é indexada por <code>Y + Y/4</code>, e a última entrada válida corresponde à distância de 6.991 unidades. O que passava disso lia além do fim, dentro dos dados de um mapa.</span></p><p><span class="en" lang="en">Fix: scale distant points down before the lookup, first for walls, then for sprites and masked textures, which had the same flaw.</span><span class="pt" lang="pt-BR">Correção: reduzir os pontos distantes antes da consulta, primeiro nas paredes, depois nos sprites e texturas vazadas, que tinham a mesma falha.</span></p></div>
+<div class="txt"><h3><span class="en" lang="en">The haunted super shotgun</span><span class="pt" lang="pt-BR">A super shotgun assombrada</span></h3><p><span class="en" lang="en">After a change to shootable switches, register <code>r13</code> decided what happened after a shot. The super shotgun reused <code>r13</code> for its pellets, so every blast applied damage through an arbitrary pointer.</span><span class="pt" lang="pt-BR">Depois de uma mudança nos interruptores acionados por tiro, o registrador <code>r13</code> passou a decidir o que vinha depois do disparo. A super shotgun usava <code>r13</code> nos chumbos, então cada tiro aplicava dano por um ponteiro arbitrário.</span></p><p><span class="en" lang="en">Fix: a second entry point that clears the register. It fits in 7 spare bytes and moves nothing else in the full bank.</span><span class="pt" lang="pt-BR">Correção: um segundo ponto de entrada que zera o registrador. Cabe em 7 bytes de sobra e não desloca mais nada no banco cheio.</span></p></div>
+<div class="txt"><h3><span class="en" lang="en">The MAP27 door crash</span><span class="pt" lang="pt-BR">A porta que travava a MAP27</span></h3><p><span class="en" lang="en">Triggering a remote door froze the game. The boss code kept a return flag in a scratch word that other routines were free to overwrite.</span><span class="pt" lang="pt-BR">Acionar uma porta remota travava o jogo. O código dos chefes guardava um sinal de retorno numa palavra temporária que outras rotinas podiam sobrescrever.</span></p><p><span class="en" lang="en">Fix: a dedicated word, cleared at level start and on return. The review that followed found the same pattern in the Icon of Sin code.</span><span class="pt" lang="pt-BR">Correção: uma palavra dedicada, zerada no início da fase e no retorno. A revisão seguinte achou o mesmo padrão no código do Icon of Sin.</span></p></div>
+</div></div>
 
-  <ul class="specs">
-    <li><span>Platform</span><span>SNES + Super FX 3–compatible cart, or Mesen / Snes9x</span></li>
-    <li><span>Format</span><span>IPS/BPS patch</span></li>
-    <li><span>Version</span><span id="ver">v0.1</span></li>
-    <li><span>Downloads</span><span id="dl">—</span></li>
-  </ul>
+<div class="two">
+<div class="txt"><h3><span class="en" lang="en">Also in the port</span><span class="pt" lang="pt-BR">Também no port</span></h3><ul class="dot"><li><span class="en" lang="en">Super shotgun with 20 pellets and 2 shells per shot</span><span class="pt" lang="pt-BR">Super shotgun com 20 chumbos e 2 cartuchos por tiro</span></li><li><span class="en" lang="en">MAP07, MAP30 and MAP32 boss events</span><span class="pt" lang="pt-BR">Eventos de chefe nas MAP07, MAP30 e MAP32</span></li><li><span class="en" lang="en">SNES Mouse and rumble support</span><span class="pt" lang="pt-BR">Suporte a SNES Mouse e vibração</span></li><li><span class="en" lang="en">Title melt, PC-style intermissions and a 16-image gallery</span><span class="pt" lang="pt-BR">Título que derrete, intervalos no estilo do PC e galeria com 16 imagens</span></li></ul></div>
+<div class="txt"><h3><span class="en" lang="en">Known limits</span><span class="pt" lang="pt-BR">Limites conhecidos</span></h3><ul class="dot"><li><span class="en" lang="en">Tested in the Mesen emulator only, not yet on real hardware</span><span class="pt" lang="pt-BR">Testado só no emulador Mesen, ainda não em hardware real</span></li><li><span class="en" lang="en">On Nightmare, seven monster types respawn; on PC, nearly all do</span><span class="pt" lang="pt-BR">No Nightmare, sete tipos de monstro renascem; no PC, quase todos</span></li><li><span class="en" lang="en">Shootable switches reach 384 units, against 2,048 on PC</span><span class="pt" lang="pt-BR">Interruptores por tiro alcançam 384 unidades, contra 2.048 no PC</span></li></ul></div>
+</div>
+</div></section>
 
-  <div class="btns">
-    <a class="btn" id="dlbtn" href="#">Download patch</a>
-    <a class="btn ghost" href="https://www.youtube.com/@play134" target="_blank" rel="noopener">YouTube videos</a>
-  </div>
-  <p class="note">This site only distributes the patch. No ROMs are hosted here.</p>
-</div></main>
+<section class="band ps" id="ps1"><div class="in">
+<div class="top"><h2><span class="en" lang="en">PlayStation games, now online</span><span class="pt" lang="pt-BR">Jogos de PlayStation, agora online</span></h2>
+<p class="lead"><span class="en" lang="en">15 games patched or in progress, 9 of them playable. Each console thinks it is talking over a cable. A driver I add to the game, a bridge and a match server do the rest.</span><span class="pt" lang="pt-BR">15 jogos com patch ou em andamento, 9 deles jogáveis. Cada console acha que está falando por um cabo. Um driver que acrescento ao jogo, uma ponte e um servidor de partidas fazem o resto.</span></p></div>
 
-<footer>
-  play134 · <a href="https://www.youtube.com/@play134" target="_blank" rel="noopener">youtube.com/@play134</a>
-</footer>
+<div class="net" role="img" aria-label="PlayStation to netbridge over serial, to the match server over UDP or TCP, to the other netbridge, to the other PlayStation or an emulator">
+<div><svg viewBox="0 0 120 84" aria-hidden="true"><rect x="4" y="10" width="112" height="64" rx="5" fill="#b9b7b2"/><path d="M4 62h112v7a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z" fill="#8f8d88"/><circle cx="60" cy="37" r="25" fill="#a7a5a0"/><circle cx="60" cy="37" r="22" fill="#c9c7c2"/><circle cx="60" cy="37" r="5" fill="#8f8d88"/><circle cx="18" cy="52" r="5" fill="#8f8d88"/><circle cx="102" cy="52" r="5" fill="#8f8d88"/><path d="M20 66h28M72 66h28" stroke="#5f5d59" stroke-width="4"/></svg><b>PlayStation</b><span class="en" lang="en">patched disc</span><span class="pt" lang="pt-BR">disco com patch</span></div>
+<i><span class="en" lang="en">serial, 3 wires</span><span class="pt" lang="pt-BR">serial, 3 fios</span></i>
+<div><b>netbridge</b><span class="en" lang="en">one valid frame becomes one datagram</span><span class="pt" lang="pt-BR">um quadro válido vira um datagrama</span></div>
+<i>UDP / TCP</i>
+<div><b>matchserver</b><span class="en" lang="en">one queue per game, then relay</span><span class="pt" lang="pt-BR">uma fila por jogo, depois repasse</span></div>
+<i>UDP / TCP</i>
+<div><b>netbridge</b><span class="en" lang="en">names the game from its packets</span><span class="pt" lang="pt-BR">reconhece o jogo pelos pacotes</span></div>
+<i><span class="en" lang="en">serial or TCP</span><span class="pt" lang="pt-BR">serial ou TCP</span></i>
+<div><svg viewBox="0 0 120 84" aria-hidden="true"><rect x="4" y="10" width="112" height="64" rx="5" fill="#b9b7b2"/><path d="M4 62h112v7a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z" fill="#8f8d88"/><circle cx="60" cy="37" r="25" fill="#a7a5a0"/><circle cx="60" cy="37" r="22" fill="#c9c7c2"/><circle cx="60" cy="37" r="5" fill="#8f8d88"/><circle cx="18" cy="52" r="5" fill="#8f8d88"/><circle cx="102" cy="52" r="5" fill="#8f8d88"/><path d="M20 66h28M72 66h28" stroke="#5f5d59" stroke-width="4"/></svg><b>PlayStation</b><span class="en" lang="en">or an emulator</span><span class="pt" lang="pt-BR">ou um emulador</span></div>
+</div>
 
+<div class="demo">
+<div class="txt"><h3><span class="en" lang="en">Why a cable game breaks online, and what I changed in Doom</span><span class="pt" lang="pt-BR">Por que um jogo de cabo quebra online, e o que mudei no Doom</span></h3><p><span class="en" lang="en">The original game stops every frame until the other console's buttons arrive. Mine sends each input a few frames ahead, so the trip happens while the game keeps drawing.</span><span class="pt" lang="pt-BR">O jogo original para a cada quadro até chegarem os botões do outro console. O meu envia cada comando alguns quadros antes, e a viagem acontece enquanto o jogo continua desenhando.</span></p></div>
+<label for="rtt"><span><span class="en" lang="en">Round trip between players:</span><span class="pt" lang="pt-BR">Ida e volta entre os jogadores:</span> <output id="ms" for="rtt">120</output> ms</span><input id="rtt" type="range" min="0" max="400" step="10" value="120"></label>
+<div class="lane"><p><span class="en" lang="en">Original lockstep</span><span class="pt" lang="pt-BR">Lockstep original</span></p><div class="bar" id="b1"></div><output id="f1" for="rtt"></output></div>
+<div class="lane"><p><span class="en" lang="en">With input delay:</span><span class="pt" lang="pt-BR">Com atraso de comando:</span> <span id="d"></span> <span class="en" lang="en">frames</span><span class="pt" lang="pt-BR">quadros</span></p><div class="bar" id="b2"></div><output id="f2" for="rtt"></output></div>
+<div class="key"><span><span class="en" lang="en">Game running</span><span class="pt" lang="pt-BR">Jogo rodando</span></span><span class="w"><span class="en" lang="en">Waiting for the network</span><span class="pt" lang="pt-BR">Esperando a rede</span></span></div>
+<p class="note"><span class="en" lang="en">One second of play in a simplified model: 60 ms of work per frame, both consoles sending at once, no jitter. The delay rule is the one in the code: round trip in 60ths of a second, divided by 6, plus 2, held between 2 and 8.</span><span class="pt" lang="pt-BR">Um segundo de jogo num modelo simplificado: 60 ms de trabalho por quadro, os dois consoles enviando juntos, sem variação. A regra do atraso é a do código: ida e volta em 1/60 de segundo, dividida por 6, mais 2, limitada entre 2 e 8.</span></p>
+</div>
+
+<div class="top"><h3><span class="en" lang="en">The Doom input packet</span><span class="pt" lang="pt-BR">O pacote de comandos do Doom</span></h3>
+<div class="scroll" tabindex="0" role="region" aria-label="Packet layout"><ol class="pk"><li style="flex-grow:2"><b>sync</b><span>2</span></li><li style="flex-grow:1"><b>type</b><span>1</span></li><li style="flex-grow:1"><b>len</b><span>1</span></li><li style="flex-grow:1"><b>session</b><span>1</span></li><li style="flex-grow:1"><b>epoch</b><span>1</span></li><li style="flex-grow:2"><b>ack</b><span>2</span></li><li style="flex-grow:2"><b>first</b><span>2</span></li><li style="flex-grow:1"><b>count</b><span>1</span></li><li style="flex-grow:2"><b>check frame</b><span>2</span></li><li style="flex-grow:1"><b>check</b><span>1</span></li><li style="flex-grow:1"><b>valid</b><span>1</span></li><li style="flex-grow:9" class=i><b>inputs</b><span>3 × n</span></li><li style="flex-grow:2"><b>crc16</b><span>2</span></li></ol></div>
+<p><span class="en" lang="en">Field sizes in bytes. Every packet repeats all inputs the other side has not acknowledged, so the next packet repairs a lost one. The epoch number discards late packets from the previous level, and the check fields compare both simulations without stopping the game.</span><span class="pt" lang="pt-BR">Tamanhos em bytes. Cada pacote repete todos os comandos que o outro lado ainda não confirmou, então o pacote seguinte repara uma perda. O número de época descarta pacotes atrasados da fase anterior, e os campos de checagem comparam as duas simulações sem parar o jogo.</span></p></div>
+
+<div class="shots"><figure><img src="img/thps1.jpg" width="480" height="360" loading="lazy" alt="Tony Hawk's Pro Skater, test capture"><figcaption>Tony Hawk's Pro Skater</figcaption></figure>
+<figure><img src="img/nfs.jpg" width="480" height="360" loading="lazy" alt="The Need for Speed, test capture"><figcaption>The Need for Speed</figcaption></figure>
+<figure><img src="img/gt2.jpg" width="480" height="360" loading="lazy" alt="Gran Turismo 2, test capture"><figcaption>Gran Turismo 2</figcaption></figure>
+<figure><img src="img/duke.jpg" width="480" height="360" loading="lazy" alt="Duke Nukem: Total Meltdown, test capture"><figcaption>Duke Nukem: Total Meltdown</figcaption></figure>
+<figure><img src="img/thps2.jpg" width="480" height="360" loading="lazy" alt="Tony Hawk's Pro Skater 2, test capture"><figcaption>Tony Hawk's Pro Skater 2</figcaption></figure>
+<figure><img src="img/v8.jpg" width="480" height="360" loading="lazy" alt="Vigilante 8: 2nd Offense, test capture"><figcaption>Vigilante 8: 2nd Offense</figcaption></figure>
+<figure><img src="img/tm3.jpg" width="480" height="360" loading="lazy" alt="Twisted Metal III, test capture"><figcaption>Twisted Metal III</figcaption></figure>
+<figure><img src="img/diablo.jpg" width="480" height="360" loading="lazy" alt="Diablo, test capture"><figcaption>Diablo</figcaption></figure></div>
+<p class="note"><span class="en" lang="en">Captures made during testing.</span><span class="pt" lang="pt-BR">Capturas feitas durante os testes.</span></p>
+
+<div class="top"><h3><span class="en" lang="en">Where each game stands</span><span class="pt" lang="pt-BR">Situação de cada jogo</span></h3>
+<table class="stack"><thead><tr><th scope="col"><span class="en" lang="en">Game</span><span class="pt" lang="pt-BR">Jogo</span></th><th scope="col"><span class="en" lang="en">Status</span><span class="pt" lang="pt-BR">Situação</span></th><th scope="col"><span class="en" lang="en">Tested with</span><span class="pt" lang="pt-BR">Testado com</span></th><th scope="col"><span class="en" lang="en">Engineering note</span><span class="pt" lang="pt-BR">Nota técnica</span></th></tr></thead><tbody>
+<tr><th scope="row"><a href="https://github.com/play134/PSXDOOM-RE/releases">Doom</a></th><td><b class="s ok"><span class="en" lang="en">Playable</span><span class="pt" lang="pt-BR">Jogável</span></b></td><td><span class="en" lang="en">Real PS1 against an emulator</span><span class="pt" lang="pt-BR">PS1 real contra emulador</span></td><td><span class="en" lang="en">Full netcode in C, on top of [GEC]'s decompiled source. Deathmatch and co-op.</span><span class="pt" lang="pt-BR">Netcode completo em C, sobre o código descompilado pelo [GEC]. Deathmatch e cooperativo.</span></td></tr>
+<tr><th scope="row"><a href="https://github.com/play134/PSXFINALDOOM-RE/releases">Final Doom</a></th><td><b class="s ok"><span class="en" lang="en">Playable</span><span class="pt" lang="pt-BR">Jogável</span></b></td><td><span class="en" lang="en">Two emulators</span><span class="pt" lang="pt-BR">Dois emuladores</span></td><td><span class="en" lang="en">Same protocol core as Doom, in its own queue.</span><span class="pt" lang="pt-BR">Mesmo núcleo de protocolo do Doom, em fila própria.</span></td></tr>
+<tr><th scope="row"><a href="https://github.com/play134/PSXDUKE3D-NET/releases">Duke Nukem: Total Meltdown</a></th><td><b class="s ok"><span class="en" lang="en">Playable</span><span class="pt" lang="pt-BR">Jogável</span></b></td><td><span class="en" lang="en">Two emulators, with simulated delay and loss</span><span class="pt" lang="pt-BR">Dois emuladores, com atraso e perda simulados</span></td><td><span class="en" lang="en">No source code: a C driver injected into the original executable. It also unlocks the co-op mode the menu skipped.</span><span class="pt" lang="pt-BR">Sem código-fonte: driver em C injetado no executável original. Também libera o cooperativo que o menu pulava.</span></td></tr>
+<tr><th scope="row">Tony Hawk's Pro Skater</th><td><b class="s ok"><span class="en" lang="en">Playable</span><span class="pt" lang="pt-BR">Jogável</span></b></td><td><span class="en" lang="en">Real PS1 against an emulator, over a mobile network</span><span class="pt" lang="pt-BR">PS1 real contra emulador, por rede móvel</span></td><td><span class="en" lang="en">Adds a link mode to a game that only had split screen.</span><span class="pt" lang="pt-BR">Cria um modo link num jogo que só tinha tela dividida.</span></td></tr>
+<tr><th scope="row">Tony Hawk's Pro Skater 2</th><td><b class="s ok"><span class="en" lang="en">Playable</span><span class="pt" lang="pt-BR">Jogável</span></b></td><td><span class="en" lang="en">Real PS1 against an emulator</span><span class="pt" lang="pt-BR">PS1 real contra emulador</span></td><td><span class="en" lang="en">The serial driver signals when it has drained its queue, which ended frame loss between emulators.</span><span class="pt" lang="pt-BR">O driver serial avisa quando esvaziou a fila, o que acabou com a perda de quadros entre emuladores.</span></td></tr>
+<tr><th scope="row">Tony Hawk's Pro Skater 3</th><td><b class="s ok"><span class="en" lang="en">Playable</span><span class="pt" lang="pt-BR">Jogável</span></b></td><td><span class="en" lang="en">Real PS1 against an emulator</span><span class="pt" lang="pt-BR">PS1 real contra emulador</span></td><td><span class="en" lang="en">One full session and part of a second against the real console: 0 desyncs, 0 CRC errors.</span><span class="pt" lang="pt-BR">Uma sessão completa e parte da segunda contra o console real: 0 dessincronias, 0 erros de CRC.</span></td></tr>
+<tr><th scope="row">Tony Hawk's Pro Skater 4</th><td><b class="s ok"><span class="en" lang="en">Playable</span><span class="pt" lang="pt-BR">Jogável</span></b></td><td><span class="en" lang="en">Real PS1 against an emulator</span><span class="pt" lang="pt-BR">PS1 real contra emulador</span></td><td><span class="en" lang="en">Driver generated from the THPS 3 one by a script that translates every address and stops if one is missing.</span><span class="pt" lang="pt-BR">Driver gerado a partir do THPS 3 por um script que traduz cada endereço e para se faltar algum.</span></td></tr>
+<tr><th scope="row">The Need for Speed</th><td><b class="s ok"><span class="en" lang="en">Playable</span><span class="pt" lang="pt-BR">Jogável</span></b></td><td><span class="en" lang="en">Real PS1 against an emulator</span><span class="pt" lang="pt-BR">PS1 real contra emulador</span></td><td><span class="en" lang="en">The console drops data while drawing, so the bridge feeds it 8 bytes every 22 ms. A race to the finish line is still untested.</span><span class="pt" lang="pt-BR">O console perde dados enquanto desenha, então a ponte entrega 8 bytes a cada 22 ms. Corrida até a bandeirada ainda não testada.</span></td></tr>
+<tr><th scope="row">San Francisco Rush</th><td><b class="s ok"><span class="en" lang="en">Playable</span><span class="pt" lang="pt-BR">Jogável</span></b></td><td><span class="en" lang="en">Real PS1 against an emulator</span><span class="pt" lang="pt-BR">PS1 real contra emulador</span></td><td><span class="en" lang="en">Two-player race over the game's own link mode.</span><span class="pt" lang="pt-BR">Corrida de dois pelo modo link do próprio jogo.</span></td></tr>
+<tr><th scope="row">Gran Turismo 2</th><td><b class="s t"><span class="en" lang="en">In testing</span><span class="pt" lang="pt-BR">Em teste</span></b></td><td><span class="en" lang="en">Real PS1 against an emulator</span><span class="pt" lang="pt-BR">PS1 real contra emulador</span></td><td><span class="en" lang="en">Each player brings cars from their own garage. In one real match, 6 of 1,395 state checks differed briefly; cause still unknown.</span><span class="pt" lang="pt-BR">Cada jogador traz os carros da própria garagem. Numa partida real, 6 de 1.395 checagens divergiram por instantes; causa ainda desconhecida.</span></td></tr>
+<tr><th scope="row">WipEout XL</th><td><b class="s t"><span class="en" lang="en">In testing</span><span class="pt" lang="pt-BR">Em teste</span></b></td><td><span class="en" lang="en">Two emulators</span><span class="pt" lang="pt-BR">Dois emuladores</span></td><td><span class="en" lang="en">Arcade Link slows down when latency is high.</span><span class="pt" lang="pt-BR">O Arcade Link fica lento com latência alta.</span></td></tr>
+<tr><th scope="row">Descent</th><td><b class="s t"><span class="en" lang="en">In testing</span><span class="pt" lang="pt-BR">Em teste</span></b></td><td><span class="en" lang="en">Two emulators</span><span class="pt" lang="pt-BR">Dois emuladores</span></td><td><span class="en" lang="en">The bridge parses the game's original packets and their Fletcher checksum.</span><span class="pt" lang="pt-BR">A ponte interpreta os pacotes originais do jogo e o checksum Fletcher.</span></td></tr>
+<tr><th scope="row">Twisted Metal III</th><td><b class="s d"><span class="en" lang="en">In development</span><span class="pt" lang="pt-BR">Em desenvolvimento</span></b></td><td><span class="en" lang="en">Real PS1 against an emulator</span><span class="pt" lang="pt-BR">PS1 real contra emulador</span></td><td><span class="en" lang="en">Works, but at about 12 fps online. Diagnosis below.</span><span class="pt" lang="pt-BR">Funciona, mas a cerca de 12 fps online. Diagnóstico abaixo.</span></td></tr>
+<tr><th scope="row">Vigilante 8: 2nd Offense</th><td><b class="s d"><span class="en" lang="en">In development</span><span class="pt" lang="pt-BR">Em desenvolvimento</span></b></td><td><span class="en" lang="en">Two emulators</span><span class="pt" lang="pt-BR">Dois emuladores</span></td><td><span class="en" lang="en">Each player gets a full screen instead of a split one.</span><span class="pt" lang="pt-BR">Cada jogador tem a tela inteira, em vez de dividida.</span></td></tr>
+<tr><th scope="row">Diablo</th><td><b class="s d"><span class="en" lang="en">In development</span><span class="pt" lang="pt-BR">Em desenvolvimento</span></b></td><td><span class="en" lang="en">Two emulators</span><span class="pt" lang="pt-BR">Dois emuladores</span></td><td><span class="en" lang="en">Experimental co-op. Full campaign and real hardware pending.</span><span class="pt" lang="pt-BR">Cooperativo experimental. Campanha completa e console real pendentes.</span></td></tr>
+</tbody></table>
+<p class="note"><span class="en" lang="en">Linked names lead to the public patch. No match between two real consoles is claimed here: real hardware was tested against an emulator.</span><span class="pt" lang="pt-BR">Os nomes com link levam ao patch público. Nenhuma partida entre dois consoles reais é afirmada aqui: o hardware real foi testado contra um emulador.</span></p></div>
+
+<div class="top"><h3><span class="en" lang="en">What real hardware taught me</span><span class="pt" lang="pt-BR">O que o hardware real me ensinou</span></h3>
+<div class="three">
+<div class="txt"><h3><span class="en" lang="en">Same menu, different track</span><span class="pt" lang="pt-BR">Mesmo menu, outra pista</span></h3><p><span class="en" lang="en">Gran Turismo 2 matched perfectly between emulators. On a real PS1, each side loaded a different course. The menu only accepts a button once the CD preview has been read, and the two drives finish at different times. I now synchronise the end of the read as well as the buttons.</span><span class="pt" lang="pt-BR">O Gran Turismo 2 batia perfeitamente entre emuladores. Num PS1 real, cada lado carregou uma pista. O menu só aceita o botão depois de ler a prévia do CD, e os dois leitores terminam em momentos diferentes. Agora sincronizo também o fim da leitura, além dos botões.</span></p></div>
+<div class="txt"><h3><span class="en" lang="en">Memory that only looked free</span><span class="pt" lang="pt-BR">Memória que só parecia livre</span></h3><p><span class="en" lang="en">The same game froze mid-race. My driver lived in memory that short tests showed as unused. It was player 2's replay recording, which grows with analog input. I moved the recordings to a shared buffer and now check who owns a region, not only whether it changes.</span><span class="pt" lang="pt-BR">O mesmo jogo travou no meio da corrida. Meu driver morava numa área que os testes curtos mostravam sem uso. Era a gravação do replay do jogador 2, que cresce com o controle analógico. Passei as gravações para um buffer comum e agora confiro quem é o dono da região, não só se ela muda.</span></p></div>
+<div class="txt"><h3><span class="en" lang="en">A false desync</span><span class="pt" lang="pt-BR">Uma dessincronia falsa</span></h3><p><span class="en" lang="en">Tony Hawk 2 reported a desync only between console and emulator. The skater structure stores sound voice handles, and real audio hardware hands them out differently. Those bytes never affect the simulation, so the state check now skips them.</span><span class="pt" lang="pt-BR">O Tony Hawk 2 acusava dessincronia só entre console e emulador. A estrutura do skatista guarda identificadores de voz do som, e o áudio real os distribui de outro jeito. Esses bytes não afetam a simulação, então a checagem agora os ignora.</span></p></div>
+</div></div>
+
+<div class="two">
+<div class="txt"><h3><span class="en" lang="en">Twisted Metal III at 12 fps, explained</span><span class="pt" lang="pt-BR">Twisted Metal III a 12 fps, explicado</span></h3>
+<div class="split"><span style="width:52%"><span class="en" lang="en">44 ms game</span><span class="pt" lang="pt-BR">44 ms jogo</span></span><span style="width:48%"><span class="en" lang="en">41 ms waiting</span><span class="pt" lang="pt-BR">41 ms esperando</span></span></div>
+<p><span class="en" lang="en">Measured over 2,026 frames between a real PS1 and an emulator. Tuning the bridge would gain about 10%, because the wait is inside the game. My model puts an input delay in the disc patch at 21 to 23 fps. That is the next step, and it is not built yet.</span><span class="pt" lang="pt-BR">Medido em 2.026 quadros entre um PS1 real e um emulador. Ajustar a ponte renderia cerca de 10%, porque a espera está dentro do jogo. Pelo meu modelo, um atraso de comando no patch do disco levaria a 21 a 23 fps. É o próximo passo e ainda não foi feito.</span></p></div>
+<div class="txt"><h3><span class="en" lang="en">A match server meant for the open internet</span><span class="pt" lang="pt-BR">Um servidor de partidas para a internet aberta</span></h3><ul class="dot"><li><span class="en" lang="en">Players only make outgoing connections, so no router ports to open</span><span class="pt" lang="pt-BR">Os jogadores só fazem conexões de saída, sem abrir portas no roteador</span></li><li><span class="en" lang="en">An HMAC challenge proves the sender's address, which blocks spoofing and amplification</span><span class="pt" lang="pt-BR">Um desafio HMAC comprova o endereço de quem envia, o que bloqueia falsificação e amplificação</span></li><li><span class="en" lang="en">Limits per IPv4 address or IPv6 /64, on control and relayed traffic</span><span class="pt" lang="pt-BR">Limites por endereço IPv4 ou IPv6 /64, no controle e no repasse</span></li><li><span class="en" lang="en">UDP first, with automatic fallback to TCP</span><span class="pt" lang="pt-BR">UDP primeiro, com troca automática para TCP</span></li></ul></div>
+</div>
+</div></section>
+
+<section class="band xb" id="xband"><div class="in">
+<div class="top"><h2>XBAND</h2><p class="lead"><span class="en" lang="en">Catapult Entertainment's XBAND put the Genesis and the SNES online over phone lines in the mid-1990s. I have worked on it from both ends: the modem cartridge and the game patch.</span><span class="pt" lang="pt-BR">O XBAND, da Catapult Entertainment, pôs o Mega Drive e o SNES online pela linha telefônica em meados dos anos 1990. Trabalhei nele pelas duas pontas: o cartucho do modem e o patch do jogo.</span></p></div>
+<div class="three">
+<div class="txt"><h3><span class="en" lang="en">The cartridge, in BlastEm</span><span class="pt" lang="pt-BR">O cartucho, no BlastEm</span></h3><p><span class="en" lang="en">I extended the XBAND support in the BlastEm Genesis emulator: the Fred chip's access modes, patch and range registers, and kill transitions that only take effect at the magic address.</span><span class="pt" lang="pt-BR">Ampliei o suporte ao XBAND no emulador BlastEm: os modos de acesso do chip Fred, os registradores de patch e de faixa, e as transições de kill que só valem ao tocar o endereço mágico.</span></p><p><span class="en" lang="en">Player-to-player calls run over UDP, paced to the modem's 2,400 baud. Each datagram carries every unacknowledged byte. Line latency comes from the lowest of the last 8 round trips.</span><span class="pt" lang="pt-BR">As chamadas entre jogadores correm por UDP, no ritmo de 2.400 baud do modem. Cada datagrama leva todos os bytes não confirmados. A latência da linha vem da menor das últimas 8 idas e voltas.</span></p><p class="note"><span class="en" lang="en">Passes loopback tests. A full match between two PCs is still to be confirmed.</span><span class="pt" lang="pt-BR">Passa nos testes locais. Uma partida completa entre dois PCs ainda precisa ser confirmada.</span></p></div>
+<div class="txt"><h3><span class="en" lang="en">The SNES Doom game patch</span><span class="pt" lang="pt-BR">O patch do Doom de SNES</span></h3><p><span class="en" lang="en">I rebuilt the 16-module XBAND patch against a newer SNES Doom ROM. The result is 7,114 bytes, loaded at <code>$E00210</code>.</span><span class="pt" lang="pt-BR">Remontei o patch XBAND, de 16 módulos, para uma ROM mais nova do Doom de SNES. O resultado tem 7.114 bytes, carregados em <code>$E00210</code>.</span></p><p><span class="en" lang="en">One hard-coded window for GSU stop instructions had moved, so its address is now computed from a symbol instead of a literal.</span><span class="pt" lang="pt-BR">Uma janela fixa de instruções de parada do GSU tinha mudado de lugar, então o endereço agora é calculado por um símbolo, e não por um valor literal.</span></p><p class="note"><span class="en" lang="en">Verified at build level. Not run on an XBAND modem.</span><span class="pt" lang="pt-BR">Verificado na montagem. Não executado num modem XBAND.</span></p></div>
+<div class="txt"><h3><span class="en" lang="en">Co-op grown from that patch</span><span class="pt" lang="pt-BR">Cooperativo nascido desse patch</span></h3><p><span class="en" lang="en">I then built a native two-player co-op ROM on the same idea: lockstep packets, and per-player variables swapped at GSU stop points. The modem became an 8-packet mailbox in work RAM.</span><span class="pt" lang="pt-BR">Depois fiz uma ROM cooperativa nativa para dois, com a mesma ideia: pacotes em lockstep e variáveis de cada jogador trocadas nas paradas do GSU. O modem virou uma caixa de mensagens de 8 pacotes na RAM.</span></p><p><span class="en" lang="en">Both machines now run player 1 first. The patch started with whichever player was on screen, which let the simulations drift apart.</span><span class="pt" lang="pt-BR">As duas máquinas agora processam primeiro o jogador 1. O patch começava pelo jogador exibido na tela, o que deixava as simulações se separarem.</span></p><p class="note"><span class="en" lang="en">Two emulators, first map only. Sound effects are off during play.</span><span class="pt" lang="pt-BR">Dois emuladores, só o primeiro mapa. Efeitos sonoros desligados na partida.</span></p></div>
+</div></div></section>
+
+<section class="band bio" id="about"><div class="in two">
+<div class="top" style="align-content:start"><h2><span class="en" lang="en">A career in networks</span><span class="pt" lang="pt-BR">Carreira em redes</span></h2><p class="lead"><span class="en" lang="en">More than 15 years in network operations, infrastructure support and IT service management, based in Rio de Janeiro.</span><span class="pt" lang="pt-BR">Mais de 15 anos em operação de redes, suporte de infraestrutura e gestão de serviços de TI, no Rio de Janeiro.</span></p>
+<div class="go"><a href="https://www.linkedin.com/in/wallace134">LinkedIn</a><a href="https://github.com/play134">GitHub</a><a href="https://www.youtube.com/@play134">YouTube</a></div></div>
+<dl>
+<div><dt>2024–2026</dt><dd><span class="en" lang="en">NOC analyst, Piemonte Holding. BGP, EVPN, IS-IS, MPLS and DWDM across Tier III data centers, plus DDoS mitigation.</span><span class="pt" lang="pt-BR">Analista de NOC, Piemonte Holding. BGP, EVPN, IS-IS, MPLS e DWDM em data centers Tier III, além de mitigação de DDoS.</span></dd></div>
+<div><dt>2017–2023</dt><dd><span class="en" lang="en">Network analyst, Atos. SD-WAN and unified communications for Enel Brasil, with more than 75 video rooms deployed.</span><span class="pt" lang="pt-BR">Analista de redes, Atos. SD-WAN e comunicações unificadas para a Enel Brasil, com mais de 75 salas de vídeo implantadas.</span></dd></div>
+<div><dt>2014–2017</dt><dd><span class="en" lang="en">Support analyst, Stefanini. Microsoft infrastructure, MPLS and SD-WAN links.</span><span class="pt" lang="pt-BR">Analista de suporte, Stefanini. Infraestrutura Microsoft, links MPLS e SD-WAN.</span></dd></div>
+<div><dt>2006–2008</dt><dd><span class="en" lang="en">Founded and ran a community internet provider.</span><span class="pt" lang="pt-BR">Criei e administrei um provedor de internet comunitário.</span></dd></div>
+</dl></div></section>
+</main>
+<footer><p><span class="en" lang="en">Credits: Randy Linden (SNES Doom, Reality Engine), [GEC] and Erick194 (PSX Doom reverse engineering), Mike Pavone (BlastEm). Fan projects, not affiliated with the rights holders. Patches only; no game files are distributed.</span><span class="pt" lang="pt-BR">Créditos: Randy Linden (Doom de SNES, Reality Engine), [GEC] e Erick194 (engenharia reversa do PSX Doom), Mike Pavone (BlastEm). Projetos de fã, sem ligação com os detentores dos direitos. Só patches; nenhum arquivo de jogo é distribuído.</span></p></footer>
 <script>
-/* EDITE AQUI: seu usuário e o repositório onde ficam as Releases do patch */
-const OWNER = "play134";
-const REPO  = "DOOM2-FX3";
-
-/* Soma os downloads de todos os arquivos de todas as Releases
-   e aponta o botão para o arquivo da Release mais recente. */
-(async () => {
-  const dl = document.getElementById("dl");
-  const btn = document.getElementById("dlbtn");
-  btn.href = `https://github.com/${OWNER}/${REPO}/releases/latest`;
-  try {
-    const r = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/releases?per_page=100`);
-    if (!r.ok) throw new Error(r.status);
-    const releases = await r.json();
-    const total = releases.reduce((sum, rel) =>
-      sum + rel.assets.reduce((s, a) => s + a.download_count, 0), 0);
-    dl.textContent = total.toLocaleString("en-US");
-    const latest = releases.find(rel => !rel.draft && !rel.prerelease) || releases[0];
-    if (latest) {
-      document.getElementById("ver").textContent = latest.tag_name;
-      if (latest.assets[0]) btn.href = latest.assets[0].browser_download_url;
-    }
-  } catch (e) {
-    dl.textContent = "unavailable";
-  }
-})();
+{
+const $=i=>document.getElementById(i),root=document.documentElement;
+const setLang=l=>{root.lang=l;try{localStorage.setItem('lang',l)}catch(e){}lag()};
+const lag=()=>{
+  const pt=root.lang!=='en',rtt=+$('rtt').value,work=60,trip=rtt/2;
+  const d=Math.min(8,Math.max(2,Math.floor(Math.round(rtt*60/1000)/6)+2));
+  const wait2=Math.max(0,trip/d-work);
+  const draw=(id,w)=>{let h='',t=0;while(t<1000){h+=`<span style="width:${work/10}%"></span>`;if(w)h+=`<span class="w" style="width:${w/10}%"></span>`;t+=work+w}$(id).innerHTML=h};
+  draw('b1',trip);draw('b2',wait2);
+  const f=w=>(1000/(work+w)).toFixed(1).replace('.',pt?',':'.')+' fps';
+  $('ms').textContent=rtt;$('d').textContent=d;$('f1').textContent=f(trip);$('f2').textContent=f(wait2);
+};
+let saved;try{saved=localStorage.getItem('lang')}catch(e){}
+setLang(saved||(/^pt/i.test(navigator.language)?'pt-BR':'en'));
+$('lang').onclick=()=>setLang(root.lang==='en'?'pt-BR':'en');
+$('rtt').oninput=lag;
+const v=$('clip'),b=$('play'),label=()=>{b.innerHTML=v.paused?'<span class="en">Play</span><span class="pt">Reproduzir</span>':'<span class="en">Pause</span><span class="pt">Pausar</span>'};
+v.onplay=v.onpause=label;b.onclick=()=>v.paused?v.play().catch(()=>{}):v.pause();label();
+if(!matchMedia('(prefers-reduced-motion:reduce)').matches)v.play().catch(()=>{});
+}
 </script>
-
 </body>
 </html>
